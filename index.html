@@ -124,6 +124,10 @@ footer .brand{color:#eee}
  footer{display:block;padding:25px 5%}.footer-address{text-align:left;margin-top:15px}
 }
 @media(max-width:370px){.hero h1{font-size:43px}.menu-grid{gap:8px}.card-image{height:110px}.checkout{font-size:11px;padding:11px}}
+
+.legal-links{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:17px;max-width:620px}
+.legal-links a{font-size:12px;color:#aaa;text-decoration:underline;text-underline-offset:3px}
+.legal-links a:hover{color:#fff}
 </style>
 </head>
 <body>
@@ -170,7 +174,11 @@ footer .brand{color:#eee}
    <p class="hint" style="margin-top:18px">Заказы оформляются заранее по SMS. Получение — самостоятельно в заведении.</p>
   </div>
   <div style="min-height:330px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#151515">
-   <iframe title="Карта — ШАУРМЯНЕС, Светлогорск, улица Ленина, 33Г" src="https://www.google.com/maps?q=Калининградская%20область%2C%20Светлогорск%2C%20улица%20Ленина%2C%2033Г&output=embed" width="100%" height="100%" style="border:0;min-height:330px;filter:grayscale(1) invert(.88) contrast(.9)" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+   <div id="mapPlaceholder" style="min-height:330px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#bbb">
+    <strong>Карта Светлогорска</strong>
+    <span>Нажмите, чтобы загрузить карту от внешнего сервиса.</span>
+    <button class="hero-btn" style="margin:0" onclick="loadBusinessMap()">ЗАГРУЗИТЬ КАРТУ</button>
+   </div>
   </div>
  </div>
 </section>
@@ -179,7 +187,14 @@ footer .brand{color:#eee}
 </style>
 
 <footer id="contacts">
- <div><div class="brand">ШАУРМЯНЕС</div><div style="letter-spacing:2px;margin-top:5px">ARMENIAN STREET FOOD</div></div>
+ <div>
+  <div class="brand">ШАУРМЯНЕС</div><div style="letter-spacing:2px;margin-top:5px">ARMENIAN STREET FOOD</div>
+  <div class="legal-links">
+   <a href="/requisites/">Реквизиты</a><a href="/offer/">Публичная оферта</a>
+   <a href="/privacy/">Политика конфиденциальности</a><a href="/consent/">Согласие на обработку данных</a>
+   <a href="/cookies/">Файлы cookie</a>
+  </div>
+ </div>
  <div class="footer-address"><strong>Светлогорск</strong><br>Калининградская область, ул. Ленина, 33Г<br><a href="tel:+79316077990">+7 931 607-79-90</a></div>
 </footer>
 
@@ -191,6 +206,10 @@ footer .brand{color:#eee}
   <div class="field"><label for="customerName">Ваше имя *</label><input id="customerName" autocomplete="name" placeholder="Как к вам обращаться?"></div>
   <div class="field"><label for="customerPhone">Ваш номер телефона *</label><input id="customerPhone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></div>
   <div class="field"><label for="customerComment">Комментарий (необязательно)</label><textarea id="customerComment" placeholder="Пожелания к заказу"></textarea></div>
+  <div class="field" style="display:flex;gap:10px;align-items:flex-start">
+   <input id="personalConsent" type="checkbox" style="width:18px;height:18px;flex:0 0 18px;margin-top:2px">
+   <label for="personalConsent" style="margin:0;line-height:1.45;color:#c9c5bf">Я согласен(на) на обработку персональных данных по <a href="/privacy/" target="_blank" style="color:var(--gold)">Политике конфиденциальности</a> и <a href="/consent/" target="_blank" style="color:var(--gold)">Согласию</a>.</label>
+  </div>
   <button class="send" onclick="sendOrder()">ОТПРАВИТЬ ЗАКАЗ ПО SMS</button>
   <p class="hint">Откроется приложение SMS с готовым заказом. Проверьте текст и нажмите «Отправить». Самовывоз, оплата при получении.</p>
  </div>
@@ -261,6 +280,16 @@ function transliterate(s){
  const m={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};
  return s.toLowerCase().split("").map(c=>m[c]??c).join("").replace(/[^a-z0-9 +.,-]/g,"").replace(/\s+/g," ").trim();
 }
+function loadBusinessMap(){
+ const holder=document.getElementById("mapPlaceholder");
+ if(!holder)return;
+ const frame=document.createElement("iframe");
+ frame.title="Карта — ШАУРМЯНЕС, Светлогорск, улица Ленина, 33Г";
+ frame.src="https://www.google.com/maps?q=Калининградская%20область%2C%20Светлогорск%2C%20улица%20Ленина%2C%2033Г&output=embed";
+ frame.width="100%";frame.height="100%";frame.style="border:0;min-height:330px;filter:grayscale(1) invert(.88) contrast(.9)";
+ frame.loading="lazy";frame.referrerPolicy="no-referrer-when-downgrade";frame.allowFullscreen=true;
+ holder.replaceWith(frame);
+}
 function sendOrder(){
  const ids=Object.keys(cart);
  if(!ids.length){alert("Добавьте блюда в корзину.");return}
@@ -268,6 +297,7 @@ function sendOrder(){
  const phone=document.getElementById("customerPhone").value.trim();
  const comment=document.getElementById("customerComment").value.trim();
  if(!name||!phone){alert("Укажите имя и номер телефона.");return}
+ if(!document.getElementById("personalConsent").checked){alert("Подтвердите согласие на обработку персональных данных.");return}
  const lines=ids.map(id=>`${transliterate(menu[id].name)} x${cart[id]}=${menu[id].price}`);
  let msg=`SHARMYANES PICKUP: ${lines.join("; ")}. TOTAL=${total()} RUB. NAME=${transliterate(name)}. PHONE=${phone.replace(/[^0-9+]/g,"")}.`;
  if(comment)msg+=` NOTE=${transliterate(comment)}.`;
